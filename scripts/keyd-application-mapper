@@ -401,10 +401,24 @@ class XMonitor():
 
             return None
 
+        _NET_ACTIVE_WINDOW = self.dpy.intern_atom(
+            '_NET_ACTIVE_WINDOW', False
+        )
+
         def get_active_window():
-            win = get_floating_window()
-            if win != None:
-                return win
+            root = self.dpy.screen().root
+
+            prop = root.get_full_property(
+                _NET_ACTIVE_WINDOW,
+                Xlib.Xatom.WINDOW
+            )
+
+            if prop is not None and len(prop.value) > 0:
+                window_id = int(prop.value[0])
+                return self.dpy.create_resource_object(
+                    'window',
+                    window_id
+                )
 
             return self.dpy.get_input_focus().focus
 
